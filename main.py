@@ -19,11 +19,24 @@ OUTPUT_PATH = "/output/entry.txt"
 def check(entry: str) -> None:
     if not entry.strip():
         raise ValueError("entry must not be only whitespace")
+    if entry != entry.strip():
+        raise ValueError("entry must not have leading/trailing whitespace")
     if "\n" in entry or "\r" in entry:
         raise ValueError("entry must be exactly one line")
     if not 1 <= len(entry) <= 140:
         raise ValueError(f"entry must be 1-140 characters, got {len(entry)}")
     entry.encode("utf-8")  # raises if not UTF-8 encodable
+    # Alarm-clock relevance + text hygiene: the entry must actually
+    # announce the 5 a.m. wake-up, contain no control characters or
+    # double spaces, and end as a complete sentence.
+    if "5 a.m." not in entry.lower():
+        raise ValueError("entry must mention the 5 a.m. alarm")
+    if any(ord(ch) < 32 or ord(ch) == 127 for ch in entry):
+        raise ValueError("entry must not contain control characters")
+    if "  " in entry:
+        raise ValueError("entry must not contain double spaces")
+    if entry[-1] not in ".!?":
+        raise ValueError("entry must end with sentence punctuation")
 
 
 def main() -> int:
